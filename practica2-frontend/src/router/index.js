@@ -1,28 +1,57 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import { useAuthStore } from '@/stores/auth'
 
 const routes = [
-  {
-    path: '/',
-    redirect: '/login'
+
+  { 
+    path: '/', 
+    component: () => import('@/views/HomeView.vue')
   },
+  { 
+    path: '/catalogo', 
+    component: () => import('@/views/CatalogueView.vue')
+  },
+  { 
+    path: '/catalogo/:id', 
+    component: () => import('@/views/ProductoDetalle.vue'),
+    props: true
+  },
+  { 
+    path: '/login', 
+    name: 'login', 
+    component: () => import('@/views/LoginView.vue')
+  },
+
   {
-    path: '/login',
-    name: 'login',
-    component: () => import('../views/LoginView.vue'),
-    meta: { requiresGuest: true }
+    path: '/admin',
+    component: () => import('@/layouts/AdminLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      { 
+        path: '', 
+        name: 'admin-dashboard', 
+        component: () => import('@/views/admin/Dashboard.vue')
+      },
+      { 
+        path: 'productos', 
+        component: () => import('@/views/admin/Productos.vue')
+      },
+      { path: 'nuevo', 
+        name: 'admin-nuevo', 
+        component: () => import('@/views/admin/NuevoProducto.vue') 
+      }
+    ]
   },
   {
     path: '/register',
     name: 'register',
-    component: () => import('../views/RegisterView.vue'),
-    meta: { requiresGuest: true }
+    component: () => import('../views/RegisterView.vue')
   },
-  {
-    path: '/dashboard',
-    name: 'dashboard',
-    component: () => import('../views/DashboardView.vue'),
-    meta: { requiresAuth: true }
+
+  { 
+    path: '/:pathMatch(.*)*', 
+    name: 'NotFound', 
+    component: () => import('@/views/NotFound.vue')
   }
 ]
 
@@ -31,15 +60,12 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return next({ name: 'login' })
-  }
-
-  if (to.meta.requiresGuest && authStore.isAuthenticated) {
-    return next({ name: 'dashboard' })
+  
+    return next({ path: '/login', query: { redirect: to.fullPath } })
   }
 
   next()
