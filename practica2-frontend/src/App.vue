@@ -1,9 +1,29 @@
+<script setup>
+import Navbar from './components/NavBar.vue'
+import { RouterView } from 'vue-router'
+</script>
+
 <template>
-  <main class="container">
-    <RouterView />
-  </main>
+  <div class="app-container">
+    <Navbar />
+
+    <main class="contenido-principal">
+      <RouterView />
+    </main>
+  </div>
 </template>
 
+<style>
+/* Estilos globales opcionales para quitar márgenes blancos de la pantalla */
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #ffffff;
+}
+.contenido-principal {
+  padding: 20px;
+}
+</style>
 <style>
 /* Estilos mínimos globales obligatorios para cumplir "Diseño visual claro" */
 .container { max-width: 500px; margin: 50px auto; font-family: sans-serif; padding: 20px; }

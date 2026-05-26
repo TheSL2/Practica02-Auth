@@ -1,11 +1,12 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import { useCarritoStore } from '../stores/carrito'
 
 const productos = ref([])
 const cargando = ref(true)
-
 const busqueda = ref('')
+const carrito = useCarritoStore()
 
 onMounted(async () => {
   try {
@@ -47,14 +48,27 @@ const productosFiltrados = computed(() =>
 
       <div class="products-grid">
         <div v-for="producto in productosFiltrados" :key="producto.id" class="product-card">
-          <h3>{{ producto.nombre }}</h3>
-          <p class="description">{{ producto.descripcion }}</p>
-          <p class="precio">${{ producto.precio }}</p>
-          <p class="stock">Disponibles: {{ producto.stock }}</p>
+          <div>
+            <h3>{{ producto.nombre }}</h3>
+            <p class="description">{{ producto.descripcion }}</p>
+            <p class="precio">${{producto.precio }}</p>
+            <p class="stock">Disponibles: {{ producto.stock }}</p>
+          </div>
           
-          <router-link :to="'/catalogo/' + producto.id" class="btn-detail">
-            Ver Detalles
-          </router-link>
+          <div class="acciones-card">
+            <router-link :to="'/catalogo/' + producto.id" class="btn-detail">
+              Ver Detalles
+            </router-link>
+
+            <button @click="carrito.agregar(producto)" class="btn-cart">
+              <template v-if="carrito.cantidadDeProducto(producto.id) > 0">
+                En carrito ({{ carrito.cantidadDeProducto(producto.id) }})
+              </template>
+              <template v-else>
+                Agregar al carrito
+              </template>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -77,8 +91,31 @@ h2 { color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; mar
 .description { color: #64748b; font-size: 0.95rem; margin-bottom: 12px; line-height: 1.4; }
 .precio { font-size: 1.3rem; font-weight: bold; color: #10b981; margin: 0 0 4px 0; }
 .stock { font-size: 0.85rem; color: #94a3b8; margin-bottom: 15px; }
-.btn-detail { display: block; text-align: center; background: #3b82f6; color: white; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.95rem; }
+
+.acciones-card {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+.btn-detail, .btn-cart {
+  flex: 1;
+  display: block;
+  text-align: center;
+  padding: 10px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.btn-detail { background: #3b82f6; color: white; text-decoration: none; }
 .btn-detail:hover { background: #2563eb; }
+
+/* Estilo del botón de añadir al carrito */
+.btn-cart { background: #10b981; color: white; }
+.btn-cart:hover { background: #059669; }
+
 .loading, .no-results { text-align: center; color: #64748b; font-style: italic; padding: 40px 0; }
 .back-home { margin-top: 30px; text-align: center; }
 .back-home a { color: #64748b; text-decoration: none; font-weight: 500; }

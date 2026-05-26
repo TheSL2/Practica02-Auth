@@ -17,5 +17,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     
     Route::post('/productos', [ProductoController::class, 'store']); 
-
+    Route::post('/pedidos', [PedidoController::class, 'store']);
 });

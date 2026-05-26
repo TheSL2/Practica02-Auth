@@ -47,6 +47,11 @@ const routes = [
     name: 'register',
     component: () => import('../views/RegisterView.vue')
   },
+  {
+    path: '/carrito',
+    name: 'carrito',
+    component: () => import('../views/CartView.vue')
+  },
 
   { 
     path: '/:pathMatch(.*)*', 
